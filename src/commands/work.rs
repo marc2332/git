@@ -1,3 +1,4 @@
+use crate::config;
 use crate::git;
 use crate::util::{Result, emit_cd, path_str, sanitize};
 
@@ -21,7 +22,10 @@ pub fn run(name: &str) -> Result<()> {
             Some(&tree),
         )?;
     }
-    git::init_submodules(&dir);
+    let cfg = config::load()?;
+    if cfg.init_submodules {
+        git::init_submodules(&dir);
+    }
     emit_cd(&dir);
     Ok(())
 }

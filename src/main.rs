@@ -1,8 +1,10 @@
 mod commands;
+mod config;
 mod git;
 mod util;
 
 use clap::{Parser, Subcommand};
+use commands::config::ConfigCmd;
 use commands::init::Shell;
 use util::Result;
 
@@ -47,6 +49,11 @@ enum Cmd {
     Remove { name: String },
     /// Print shell init code (add `eval "$(marcgit init <shell>)"` to your rc)
     Init { shell: Shell },
+    /// Manage the project's marcgit.toml config
+    Config {
+        #[command(subcommand)]
+        action: ConfigCmd,
+    },
 }
 
 fn main() {
@@ -67,5 +74,6 @@ fn run() -> Result<()> {
         Cmd::Tree => commands::tree::run(),
         Cmd::Remove { name } => commands::remove::run(&name),
         Cmd::Init { shell } => commands::init::run(shell),
+        Cmd::Config { action } => commands::config::run(action),
     }
 }
