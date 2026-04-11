@@ -1,6 +1,6 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE.md)
 
-# marcgit
+# 🚧 marcgit
 
 A fancy git worktree manager. You call it as `mg` through a shell wrapper.
 
