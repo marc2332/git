@@ -1,4 +1,4 @@
-def --env mg [...args] {
+def --env --wrapped mg [...args] {
     let out = (do -i { ^marcgit ...$args })
     let rc = $env.LAST_EXIT_CODE
     let trimmed = ($out | default "" | str trim)

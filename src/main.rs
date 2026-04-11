@@ -47,6 +47,14 @@ enum Cmd {
     /// Remove a worktree by name
     #[command(visible_alias = "r")]
     Remove { name: String },
+    /// Prune worktrees whose branches have no commits in the last N days
+    Prune {
+        /// Age threshold in days
+        days: u32,
+        /// Print what would be pruned without removing anything
+        #[arg(long, short = 'n')]
+        dry_run: bool,
+    },
     /// Print shell init code (add `eval "$(marcgit init <shell>)"` to your rc)
     Init { shell: Shell },
     /// Manage the project's marcgit.toml config
@@ -73,6 +81,7 @@ fn run() -> Result<()> {
         Cmd::Clone { url, project } => commands::clone::run(&url, &project),
         Cmd::Tree => commands::tree::run(),
         Cmd::Remove { name } => commands::remove::run(&name),
+        Cmd::Prune { days, dry_run } => commands::prune::run(days, dry_run),
         Cmd::Init { shell } => commands::init::run(shell),
         Cmd::Config { action } => commands::config::run(action),
     }

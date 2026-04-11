@@ -51,6 +51,7 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 | `mg tree` / `mg t`               | Jump to the project's `tree` from any sibling worktree.                        |
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
 | `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `tree`.                |
+| `mg prune <days>`                | Remove sibling worktrees whose last commit is older than `<days>` days. Asks for confirmation; skips worktrees with modified or stashed files. `-n` / `--dry-run` to preview. |
 | `mg init <shell>`                | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.               |
 | `mg config init`                 | Write a default `marcgit.toml` at the project root. Print its path.            |
 | `mg config path`                 | Print the path of the `marcgit.toml` reachable from the current directory.    |
@@ -64,6 +65,8 @@ mg work feat/login                            # → ./myproject/feat-login (bran
 mg pr 42                                      # → ./myproject/fix-typo (PR #42's head branch)
 mg tree                                       # → ./myproject/tree
 mg remove feat/login                          # removes worktree + branch
+mg prune 30                                   # prune worktrees idle ≥ 30 days (asks first)
+mg prune 30 -n                                # dry-run: just list what would be pruned
 ```
 
 ### Notes
@@ -71,6 +74,7 @@ mg remove feat/login                          # removes worktree + branch
 - Slashes in a branch name become dashes in the folder — `feat/login` → `feat-login`. No nested subfolders.
 - `mg work` and `mg pr` are idempotent: if the worktree already exists, they just jump.
 - `mg pr` requires `gh` (GitHub CLI) to look up the PR's head branch name.
+- `mg prune` measures age by each worktree's last commit date (`git log -1`). It refuses to remove worktrees with uncommitted changes, untracked files, or stashes recorded against their branch.
 
 ## Config
 
