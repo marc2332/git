@@ -52,7 +52,7 @@ pub fn find_tree() -> Result<PathBuf> {
             }
         }
     }
-    Err("no `tree` worktree found — run this inside a project made with `mc new`".into())
+    Err("no `tree` worktree found — run this inside a project made with `mg new`".into())
 }
 
 pub fn project_parent() -> Result<(PathBuf, PathBuf)> {

@@ -1,4 +1,4 @@
-mc() {
+mg() {
     local out rc
     out="$(command marcgit "$@")"
     rc=$?

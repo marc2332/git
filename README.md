@@ -1,14 +1,16 @@
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE.md)
+
 # marcgit
 
-A fancy git worktree manager. You call it as `mc` through a shell wrapper.
+A fancy git worktree manager. You call it as `mg` through a shell wrapper.
 
 Projects live at `<project>/tree`, and every other worktree (PRs, feature branches) lives as a sibling folder next to `tree`:
 
 ```
 myproject/
 ├── tree/              # main worktree
-├── feat-login/        # mc work feat/login
-└── fix-typo/          # mc pr 42 (branch: fix/typo)
+├── feat-login/        # mg work feat/login
+└── fix-typo/          # mg pr 42 (branch: fix/typo)
 ```
 
 ## Install
@@ -17,7 +19,7 @@ myproject/
 cargo install --path .
 ```
 
-Then wire the `mc` shell function into your rc:
+Then wire the `mg` shell function into your rc:
 
 ```sh
 # bash
@@ -36,76 +38,42 @@ marcgit init nushell | save -f ~/.config/nushell/marcgit.nu
 
 The binary prints target paths on stdout; the wrapper captures them and `cd`s the shell. That's the only way a CLI can move your shell — same trick `zoxide`, `direnv`, and friends use.
 
-**`mc pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
+**`mg pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
 
 ## Commands
 
-Every command has a short alias in parentheses.
+| Command              | Alias  | What it does                                                                 |
+| -------------------- | ------ | ---------------------------------------------------------------------------- |
+| `mg new <name>`      | `mg n` | Create `./<name>/tree` and `git init` it. Jump in.                           |
+| `mg clone <url> <n>` | `mg c` | Clone a repo into `./<n>/tree`. Jump in.                                     |
+| `mg work <branch>`   | `mg w` | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new. |
+| `mg pr <number>`     | `mg p` | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. |
+| `mg tree`            | `mg t` | Jump to the project's `tree` from any sibling worktree.                      |
+| `mg list`            | `mg l` | Print `git worktree list` for the current project.                           |
+| `mg remove <branch>` | `mg r` | Remove the worktree and delete its branch. Jump back to `tree`.              |
+| `mg init <shell>`    | —      | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.             |
 
-### `mc new <name>` (`mc n`)
-
-Creates `./<name>/tree` and `git init`s it. Jumps you into `tree`.
-
-```sh
-mc new myproject
-# → ./myproject/tree, main branch, empty repo
-```
-
-### `mc clone <url> <name>` (`mc c`)
-
-Like `new` but clones a remote into `./<name>/tree`. Jumps in.
+### Examples
 
 ```sh
-mc clone git@github.com:user/repo.git myproject
-# → ./myproject/tree with the cloned repo
+mg new myproject                              # → ./myproject/tree
+mg clone https://github.com/user/repo.git foo # → ./foo/tree
+mg work feat/login                            # → ./myproject/feat-login (branch feat/login)
+mg pr 42                                      # → ./myproject/fix-typo (PR #42's head branch)
+mg tree                                       # → ./myproject/tree
+mg remove feat/login                          # removes worktree + branch
 ```
 
-### `mc work <branch>` (`mc w`)
+### Notes
 
-Creates a sibling worktree for a branch. If the branch doesn't exist, it's created. If the worktree already exists, just jumps there.
-
-```sh
-mc work feat/login
-# → ./myproject/feat-login (branch feat/login)
-```
-
-Slashes in the branch name become dashes in the folder name — no nested subfolders.
-
-### `mc pr <number>` (`mc p`)
-
-Fetches a PR from `origin` via `gh pr view`, creates a worktree named after the PR's head branch, and jumps in. Re-running after the worktree exists just jumps.
-
-```sh
-mc pr 42
-# → ./myproject/fix-typo (fetched pull/42/head into local branch fix/typo)
-```
-
-### `mc tree` (`mc t`)
-
-Jumps to the project's `tree` worktree from anywhere inside the project (works from any sibling worktree).
-
-```sh
-mc tree
-# → ./myproject/tree
-```
-
-### `mc list` (`mc l`)
-
-Prints `git worktree list` for the current project. No `cd`.
-
-### `mc remove <branch>` (`mc r`)
-
-Removes the worktree and deletes its local branch. Jumps back to `tree`.
-
-```sh
-mc remove feat/login
-# removes ./myproject/feat-login and branch feat/login
-```
-
-### `mc init <shell>`
-
-Prints the shell wrapper code. One of `bash`, `zsh`, `fish`, `nushell`. You normally invoke this once via `eval`/`source` in your rc — see [Install](#install).
+- Slashes in a branch name become dashes in the folder — `feat/login` → `feat-login`. No nested subfolders.
+- `mg work` and `mg pr` are idempotent: if the worktree already exists, they just jump.
+- `mg pr` requires `gh` (GitHub CLI) to look up the PR's head branch name.
 
 ## How it finds the project
 
 Every command other than `new`, `clone`, and `init` needs to know which project you're in. It runs `git worktree list --porcelain` and picks the worktree whose folder is literally named `tree`. That's the anchor — so don't rename it.
+
+## License
+
+[MIT](./LICENSE.md) © Marc Espín Sanz

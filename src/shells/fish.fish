@@ -1,4 +1,4 @@
-function mc
+function mg
     set -l out (command marcgit $argv)
     set -l rc $status
     if test (count $out) -eq 1; and test -d "$out[1]"

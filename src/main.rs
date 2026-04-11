@@ -14,7 +14,7 @@ use util::Result;
     long_about = "Manage projects laid out as <project>/tree plus sibling worktrees.\n\n\
         Commands that navigate print the target path on stdout so a shell\n\
         wrapper can `cd` into it. Everything else goes to stderr.\n\n\
-        Install the `mc` shell wrapper with:\n    \
+        Install the `mg` shell wrapper with:\n    \
         eval \"$(marcgit init bash)\"    # or zsh / fish / nushell"
 )]
 struct Cli {
@@ -51,7 +51,7 @@ enum Cmd {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("mc: {e}");
+        eprintln!("mg: {e}");
         std::process::exit(1);
     }
 }
