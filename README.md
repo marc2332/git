@@ -36,7 +36,7 @@ marcgit init nushell | save -f ~/.config/nushell/marcgit.nu
 # then: source ~/.config/nushell/marcgit.nu
 ```
 
-The binary prints target paths on stdout; the wrapper captures them and `cd`s the shell. That's the only way a CLI can move your shell — same trick `zoxide`, `direnv`, and friends use.
+The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `direnv` use.
 
 **`mg pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
 
@@ -52,6 +52,8 @@ The binary prints target paths on stdout; the wrapper captures them and `cd`s th
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
 | `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `tree`.                |
 | `mg init <shell>`                | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.               |
+| `mg config init`                 | Write a default `marcgit.toml` at the project root. Print its path.            |
+| `mg config path`                 | Print the path of the `marcgit.toml` reachable from the current directory.    |
 
 ### Examples
 
@@ -69,6 +71,14 @@ mg remove feat/login                          # removes worktree + branch
 - Slashes in a branch name become dashes in the folder — `feat/login` → `feat-login`. No nested subfolders.
 - `mg work` and `mg pr` are idempotent: if the worktree already exists, they just jump.
 - `mg pr` requires `gh` (GitHub CLI) to look up the PR's head branch name.
+
+## Config
+
+Optional `marcgit.toml` at the project root (next to `tree/`). `mg config init` writes the default:
+
+```toml
+init-submodules = true   # pull submodules on `mg work` (default: true)
+```
 
 ## How it finds the project
 
