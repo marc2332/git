@@ -16,7 +16,7 @@ myproject/
 ## Install
 
 ```sh
-cargo install --path .
+cargo install --git https://github.com/marc2332/git
 ```
 
 Then wire the `mg` shell function into your rc:
@@ -42,16 +42,16 @@ The binary prints target paths on stdout; the wrapper captures them and `cd`s th
 
 ## Commands
 
-| Command              | Alias  | What it does                                                                 |
-| -------------------- | ------ | ---------------------------------------------------------------------------- |
-| `mg new <name>`      | `mg n` | Create `./<name>/tree` and `git init` it. Jump in.                           |
-| `mg clone <url> <n>` | `mg c` | Clone a repo into `./<n>/tree`. Jump in.                                     |
-| `mg work <branch>`   | `mg w` | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new. |
-| `mg pr <number>`     | `mg p` | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. |
-| `mg tree`            | `mg t` | Jump to the project's `tree` from any sibling worktree.                      |
-| `mg list`            | `mg l` | Print `git worktree list` for the current project.                           |
-| `mg remove <branch>` | `mg r` | Remove the worktree and delete its branch. Jump back to `tree`.              |
-| `mg init <shell>`    | —      | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.             |
+| Command                          | What it does                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `mg new <name>` / `mg n`         | Create `./<name>/tree` and `git init` it. Jump in.                             |
+| `mg clone <url> <name>` / `mg c` | Clone a repo into `./<name>/tree`. Jump in.                                    |
+| `mg work <branch>` / `mg w`      | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new.  |
+| `mg pr <number>` / `mg p`        | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. |
+| `mg tree` / `mg t`               | Jump to the project's `tree` from any sibling worktree.                        |
+| `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
+| `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `tree`.                |
+| `mg init <shell>`                | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.               |
 
 ### Examples
 
