@@ -42,26 +42,26 @@ pub fn ok(args: &[&str], cwd: Option<&Path>) -> bool {
     cmd.status().map(|s| s.success()).unwrap_or(false)
 }
 
-pub fn find_tree() -> Result<PathBuf> {
+pub fn find_trunk() -> Result<PathBuf> {
     let out = capture(&["worktree", "list", "--porcelain"], None)?;
     for line in out.lines() {
         if let Some(path) = line.strip_prefix("worktree ") {
             let p = PathBuf::from(path);
-            if p.file_name().is_some_and(|n| n == "tree") {
+            if p.file_name().is_some_and(|n| n == "trunk") {
                 return Ok(p);
             }
         }
     }
-    Err("no `tree` worktree found — run this inside a project made with `mg new`".into())
+    Err("no `trunk` worktree found — run this inside a project made with `mg new`".into())
 }
 
 pub fn project_parent() -> Result<(PathBuf, PathBuf)> {
-    let tree = find_tree()?;
-    let parent = tree
+    let trunk = find_trunk()?;
+    let parent = trunk
         .parent()
-        .ok_or("`tree` worktree has no parent directory")?
+        .ok_or("`trunk` worktree has no parent directory")?
         .to_path_buf();
-    Ok((tree, parent))
+    Ok((trunk, parent))
 }
 
 pub fn init_submodules(dir: &Path) {

@@ -5,8 +5,8 @@ use std::path::Path;
 use std::process::Command;
 
 pub fn run(num: u32) -> Result<()> {
-    let (tree, parent) = git::project_parent()?;
-    let branch = gh_pr_branch(num, &tree)?;
+    let (trunk, parent) = git::project_parent()?;
+    let branch = gh_pr_branch(num, &trunk)?;
     let dir = parent.join(sanitize(&branch));
     if dir.exists() {
         info(format!("☄️  existing worktree for PR #{num} ({branch})"));
@@ -15,8 +15,8 @@ pub fn run(num: u32) -> Result<()> {
     }
     info(format!("🌱 fetching PR #{num} ({branch})"));
     let refspec = format!("+pull/{num}/head:{branch}");
-    git::live(&["fetch", "origin", &refspec], Some(&tree))?;
-    git::live(&["worktree", "add", &path_str(&dir), &branch], Some(&tree))?;
+    git::live(&["fetch", "origin", &refspec], Some(&trunk))?;
+    git::live(&["worktree", "add", &path_str(&dir), &branch], Some(&trunk))?;
     git::init_submodules(&dir);
     emit_cd(&dir);
     Ok(())

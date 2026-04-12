@@ -13,7 +13,7 @@ use util::Result;
     name = "marcgit",
     version,
     about = "Fancy git worktree manager",
-    long_about = "Manage projects laid out as <project>/tree plus sibling worktrees.\n\n\
+    long_about = "Manage projects laid out as <project>/trunk plus sibling worktrees.\n\n\
         Commands that navigate print the target path on stdout so a shell\n\
         wrapper can `cd` into it. Everything else goes to stderr.\n\n\
         Install the `mg` shell wrapper with:\n    \
@@ -35,15 +35,15 @@ enum Cmd {
     /// List all worktrees for the current project
     #[command(visible_alias = "l")]
     List,
-    /// Create a new project with a `tree` worktree inside
+    /// Create a new project with a `trunk` worktree inside
     #[command(visible_alias = "n")]
     New { project: String },
-    /// Clone a repo into a new project's `tree`
+    /// Clone a repo into a new project's `trunk`
     #[command(visible_alias = "c")]
     Clone { url: String, project: String },
-    /// Jump to the project's `tree` worktree
+    /// Jump to the project's `trunk` worktree
     #[command(visible_alias = "t")]
-    Tree,
+    Trunk,
     /// Remove a worktree by name
     #[command(visible_alias = "r")]
     Remove { name: String },
@@ -79,7 +79,7 @@ fn run() -> Result<()> {
         Cmd::List => commands::list::run(),
         Cmd::New { project } => commands::new::run(&project),
         Cmd::Clone { url, project } => commands::clone::run(&url, &project),
-        Cmd::Tree => commands::tree::run(),
+        Cmd::Trunk => commands::trunk::run(),
         Cmd::Remove { name } => commands::remove::run(&name),
         Cmd::Prune { days, dry_run } => commands::prune::run(days, dry_run),
         Cmd::Init { shell } => commands::init::run(shell),

@@ -6,5 +6,5 @@ pub mod new;
 pub mod pr;
 pub mod prune;
 pub mod remove;
-pub mod tree;
+pub mod trunk;
 pub mod work;

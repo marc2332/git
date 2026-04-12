@@ -8,16 +8,16 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const SECS_PER_DAY: u64 = 86_400;
 
 pub fn run(days: u32, dry_run: bool) -> Result<()> {
-    let (tree, parent) = git::project_parent()?;
+    let (trunk, parent) = git::project_parent()?;
     let threshold = Duration::from_secs(u64::from(days) * SECS_PER_DAY);
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?;
-    let stashed = stashed_branches(&tree);
+    let stashed = stashed_branches(&trunk);
 
     let mut candidates: Vec<Candidate> = Vec::new();
     let mut skipped: Vec<(String, &str)> = Vec::new();
 
-    for wt in list_worktrees(&tree)? {
-        if wt.path == tree || wt.path.parent() != Some(parent.as_path()) {
+    for wt in list_worktrees(&trunk)? {
+        if wt.path == trunk || wt.path.parent() != Some(parent.as_path()) {
             continue;
         }
         let Ok(last) = last_commit_ts(&wt.path) else {
@@ -65,9 +65,9 @@ pub fn run(days: u32, dry_run: bool) -> Result<()> {
     }
 
     for c in candidates {
-        git::live(&["worktree", "remove", &path_str(&c.wt.path)], Some(&tree))?;
+        git::live(&["worktree", "remove", &path_str(&c.wt.path)], Some(&trunk))?;
         if let Some(branch) = &c.wt.branch {
-            let _ = git::live(&["branch", "-D", branch], Some(&tree));
+            let _ = git::live(&["branch", "-D", branch], Some(&trunk));
         }
         info(format!("🧹 pruned {} ({}d old)", c.wt.label(), c.age_days));
     }
@@ -129,8 +129,8 @@ fn is_dirty(dir: &Path) -> bool {
         .unwrap_or(true)
 }
 
-fn stashed_branches(tree: &Path) -> HashSet<String> {
-    let Ok(out) = git::capture(&["stash", "list"], Some(tree)) else {
+fn stashed_branches(trunk: &Path) -> HashSet<String> {
+    let Ok(out) = git::capture(&["stash", "list"], Some(trunk)) else {
         return HashSet::new();
     };
     out.lines().filter_map(parse_stash_branch).collect()

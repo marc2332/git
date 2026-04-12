@@ -4,11 +4,11 @@
 
 A fancy git worktree manager. You call it as `mg` through a shell wrapper.
 
-Projects live at `<project>/tree`, and every other worktree (PRs, feature branches) lives as a sibling folder next to `tree`:
+Projects live at `<project>/trunk`, and every other worktree (PRs, feature branches) lives as a sibling folder next to `trunk`:
 
 ```
 myproject/
-├── tree/              # main worktree
+├── trunk/             # main worktree
 ├── feat-login/        # mg work feat/login
 └── fix-typo/          # mg pr 42 (branch: fix/typo)
 ```
@@ -44,13 +44,13 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 
 | Command                          | What it does                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------------ |
-| `mg new <name>` / `mg n`         | Create `./<name>/tree` and `git init` it. Jump in.                             |
-| `mg clone <url> <name>` / `mg c` | Clone a repo into `./<name>/tree`. Jump in.                                    |
+| `mg new <name>` / `mg n`         | Create `./<name>/trunk` and `git init` it. Jump in.                            |
+| `mg clone <url> <name>` / `mg c` | Clone a repo into `./<name>/trunk`. Jump in.                                   |
 | `mg work <branch>` / `mg w`      | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new.  |
 | `mg pr <number>` / `mg p`        | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. |
-| `mg tree` / `mg t`               | Jump to the project's `tree` from any sibling worktree.                        |
+| `mg trunk` / `mg t`              | Jump to the project's `trunk` from any sibling worktree.                       |
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
-| `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `tree`.                |
+| `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `trunk`.               |
 | `mg prune <days>`                | Remove sibling worktrees whose last commit is older than `<days>` days. Asks for confirmation; skips worktrees with modified or stashed files. `-n` / `--dry-run` to preview. |
 | `mg init <shell>`                | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.               |
 | `mg config init`                 | Write a default `marcgit.toml` at the project root. Print its path.            |
@@ -59,11 +59,11 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 ### Examples
 
 ```sh
-mg new myproject                              # → ./myproject/tree
-mg clone https://github.com/user/repo.git foo # → ./foo/tree
+mg new myproject                              # → ./myproject/trunk
+mg clone https://github.com/user/repo.git foo # → ./foo/trunk
 mg work feat/login                            # → ./myproject/feat-login (branch feat/login)
 mg pr 42                                      # → ./myproject/fix-typo (PR #42's head branch)
-mg tree                                       # → ./myproject/tree
+mg trunk                                      # → ./myproject/trunk
 mg remove feat/login                          # removes worktree + branch
 mg prune 30                                   # prune worktrees idle ≥ 30 days (asks first)
 mg prune 30 -n                                # dry-run: just list what would be pruned
@@ -78,7 +78,7 @@ mg prune 30 -n                                # dry-run: just list what would be
 
 ## Config
 
-Optional `marcgit.toml` at the project root (next to `tree/`). `mg config init` writes the default:
+Optional `marcgit.toml` at the project root (next to `trunk/`). `mg config init` writes the default:
 
 ```toml
 init-submodules = true   # pull submodules on `mg work` (default: true)
@@ -86,7 +86,7 @@ init-submodules = true   # pull submodules on `mg work` (default: true)
 
 ## How it finds the project
 
-Every command other than `new`, `clone`, and `init` needs to know which project you're in. It runs `git worktree list --porcelain` and picks the worktree whose folder is literally named `tree`. That's the anchor — so don't rename it.
+Every command other than `new`, `clone`, and `init` needs to know which project you're in. It runs `git worktree list --porcelain` and picks the worktree whose folder is literally named `trunk`. That's the anchor — so don't rename it.
 
 ## License
 

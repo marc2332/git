@@ -4,15 +4,15 @@ use std::path::PathBuf;
 
 pub fn run(project: &str) -> Result<()> {
     let root = PathBuf::from(project);
-    let tree = root.join("tree");
-    if tree.exists() {
-        return Err(format!("{} already exists", tree.display()).into());
+    let trunk = root.join("trunk");
+    if trunk.exists() {
+        return Err(format!("{} already exists", trunk.display()).into());
     }
-    std::fs::create_dir_all(&tree)?;
-    if git::live(&["init", "-b", "main"], Some(&tree)).is_err() {
-        git::live(&["init"], Some(&tree))?;
+    std::fs::create_dir_all(&trunk)?;
+    if git::live(&["init", "-b", "main"], Some(&trunk)).is_err() {
+        git::live(&["init"], Some(&trunk))?;
     }
-    info(format!("🌳 created project at {}", tree.display()));
-    emit_cd(&tree);
+    info(format!("🌳 created project at {}", trunk.display()));
+    emit_cd(&trunk);
     Ok(())
 }

@@ -19,7 +19,7 @@ pub fn run(cmd: ConfigCmd) -> Result<()> {
 }
 
 fn init() -> Result<()> {
-    let (_tree, parent) = git::project_parent()?;
+    let (_trunk, parent) = git::project_parent()?;
     let target = parent.join(FILE_NAME);
     if target.exists() {
         return Err(format!("{} already exists", target.display()).into());
