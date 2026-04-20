@@ -1,3 +1,4 @@
+use crate::config;
 use crate::git;
 use crate::util::{Result, emit_cd, info, path_str, sanitize};
 use std::io::Write;
@@ -17,7 +18,10 @@ pub fn run(num: u32) -> Result<()> {
     let refspec = format!("+pull/{num}/head:{branch}");
     git::live(&["fetch", "origin", &refspec], Some(&trunk))?;
     git::live(&["worktree", "add", &path_str(&dir), &branch], Some(&trunk))?;
-    git::init_submodules(&dir);
+    let cfg = config::load()?;
+    if cfg.init_submodules {
+        git::init_submodules(&dir);
+    }
     emit_cd(&dir);
     Ok(())
 }
