@@ -1,0 +1,24 @@
+{
+  "name": "marcgit",
+  "owner": {
+    "name": "Marc Espín",
+    "email": "marc@mespin.me"
+  },
+  "description": "Plugins for marcgit, a fancy git worktree manager (mg).",
+  "plugins": [
+    {
+      "name": "marcgit",
+      "source": "./plugins/marcgit",
+      "description": "Drive marcgit (mg) — create, switch, and prune git worktrees, and move in-progress edits into a fresh feature worktree.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Marc Espín",
+        "email": "marc@mespin.me"
+      },
+      "homepage": "https://github.com/marc2332/git",
+      "repository": "https://github.com/marc2332/git",
+      "license": "MIT",
+      "keywords": ["git", "worktree", "marcgit", "mg"]
+    }
+  ]
+}

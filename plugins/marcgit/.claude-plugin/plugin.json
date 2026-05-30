@@ -1,0 +1,13 @@
+{
+  "name": "marcgit",
+  "version": "0.1.0",
+  "description": "Drive marcgit (mg), a fancy git worktree manager: create/switch/prune worktrees and move in-progress edits into a fresh feature worktree.",
+  "author": {
+    "name": "Marc Espín",
+    "email": "marc@mespin.me"
+  },
+  "homepage": "https://github.com/marc2332/git",
+  "repository": "https://github.com/marc2332/git",
+  "license": "MIT",
+  "keywords": ["git", "worktree", "marcgit", "mg"]
+}
