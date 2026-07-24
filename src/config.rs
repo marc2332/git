@@ -8,6 +8,7 @@ pub const DEFAULT_CONTENTS: &str = "\
 # marcgit config
 
 init-submodules = true
+cache-submodules = true
 ";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -15,12 +16,15 @@ init-submodules = true
 pub struct Config {
     #[serde(rename = "init-submodules")]
     pub init_submodules: bool,
+    #[serde(rename = "cache-submodules")]
+    pub cache_submodules: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
         Self {
             init_submodules: true,
+            cache_submodules: true,
         }
     }
 }

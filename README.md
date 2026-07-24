@@ -13,6 +13,13 @@ myproject/
 └── fix-typo/          # mg pr 42 (branch: fix/typo)
 ```
 
+## Features
+
+- [x] Submodules cache
+- [x] Automatic submodules pulling on worktree creation
+- [x] Seamless integration with GitHub PRs
+- [x] Easy worktree pruning
+
 ## Install
 
 ```sh
@@ -81,8 +88,15 @@ mg prune 30 -n                                # dry-run: just list what would be
 Optional `marcgit.toml` at the project root (next to `trunk/`). `mg config init` writes the default:
 
 ```toml
-init-submodules = true   # pull submodules on `mg work` (default: true)
+init-submodules = true    # pull submodules on `mg work` (default: true)
+cache-submodules = true   # reuse submodule clones from ~/.mg/cache/submodules (default: true)
 ```
+
+With `cache-submodules` on, each submodule's git directory is cached globally in
+`~/.mg/cache/submodules/<repo>/<commit-sha>/` (up to 5 versions per repo, LRU).
+When a new worktree initializes submodules, a cached copy is seeded into place
+first so `git submodule update` checks out from local objects instead of
+cloning over the network. The result is still a completely normal submodule.
 
 ## How it finds the project
 

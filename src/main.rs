@@ -1,6 +1,7 @@
 mod commands;
 mod config;
 mod git;
+mod submodule_cache;
 mod util;
 
 use clap::{Parser, Subcommand};

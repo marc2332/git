@@ -1,5 +1,6 @@
 use crate::config;
 use crate::git;
+use crate::submodule_cache;
 use crate::util::{Result, emit_cd, info, path_str, sanitize};
 use std::io::Write;
 use std::path::Path;
@@ -20,7 +21,7 @@ pub fn run(num: u32) -> Result<()> {
     git::live(&["worktree", "add", &path_str(&dir), &branch], Some(&trunk))?;
     let cfg = config::load()?;
     if cfg.init_submodules {
-        git::init_submodules(&dir);
+        submodule_cache::init_submodules(&dir, cfg.cache_submodules);
     }
     emit_cd(&dir);
     Ok(())

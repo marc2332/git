@@ -1,5 +1,6 @@
 use crate::config;
 use crate::git;
+use crate::submodule_cache;
 use crate::util::{Result, emit_cd, path_str, sanitize};
 
 pub fn run(name: &str) -> Result<()> {
@@ -24,7 +25,7 @@ pub fn run(name: &str) -> Result<()> {
     }
     let cfg = config::load()?;
     if cfg.init_submodules {
-        git::init_submodules(&dir);
+        submodule_cache::init_submodules(&dir, cfg.cache_submodules);
     }
     emit_cd(&dir);
     Ok(())
