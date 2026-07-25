@@ -29,10 +29,20 @@ struct Cli {
 enum Cmd {
     /// Fetch a PR as a worktree and jump to it
     #[command(visible_alias = "p")]
-    Pr { number: u32 },
+    Pr {
+        number: u32,
+        /// Stay where you are: don't print the worktree path, so no `cd` happens
+        #[arg(long)]
+        still: bool,
+    },
     /// Create or switch to a named worktree
     #[command(visible_alias = "w")]
-    Work { name: String },
+    Work {
+        name: String,
+        /// Stay where you are: don't print the worktree path, so no `cd` happens
+        #[arg(long)]
+        still: bool,
+    },
     /// List all worktrees for the current project
     #[command(visible_alias = "l")]
     List,
@@ -75,8 +85,8 @@ fn main() {
 fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Cmd::Pr { number } => commands::pr::run(number),
-        Cmd::Work { name } => commands::work::run(&name),
+        Cmd::Pr { number, still } => commands::pr::run(number, still),
+        Cmd::Work { name, still } => commands::work::run(&name, still),
         Cmd::List => commands::list::run(),
         Cmd::New { project } => commands::new::run(&project),
         Cmd::Clone { url, project } => commands::clone::run(&url, &project),

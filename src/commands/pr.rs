@@ -1,23 +1,23 @@
 use crate::git;
-use crate::util::{Result, emit_cd, info, path_str, sanitize};
+use crate::util::{Result, emit_cd_unless_still, info, path_str, sanitize};
 use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 
-pub fn run(num: u32) -> Result<()> {
+pub fn run(num: u32, still: bool) -> Result<()> {
     let (trunk, parent) = git::project_parent()?;
     let branch = gh_pr_branch(num, &trunk)?;
     let dir = parent.join(sanitize(&branch));
     if dir.exists() {
         info(format!("☄️  existing worktree for PR #{num} ({branch})"));
-        emit_cd(&dir);
+        emit_cd_unless_still(&dir, still);
         return Ok(());
     }
     info(format!("🌱 fetching PR #{num} ({branch})"));
     let refspec = format!("+pull/{num}/head:{branch}");
     git::live(&["fetch", "origin", &refspec], Some(&trunk))?;
     git::live(&["worktree", "add", &path_str(&dir), &branch], Some(&trunk))?;
-    super::finalize_worktree(&dir)
+    super::finalize_worktree(&dir, still)
 }
 
 fn gh_pr_branch(num: u32, cwd: &Path) -> Result<String> {

@@ -6,6 +6,14 @@ pub fn emit_cd(p: &Path) {
     println!("{}", p.display());
 }
 
+pub fn emit_cd_unless_still(p: &Path, still: bool) {
+    if still {
+        info(format!("📍 {}", p.display()));
+    } else {
+        emit_cd(p);
+    }
+}
+
 pub fn info(msg: impl AsRef<str>) {
     eprintln!("{}", msg.as_ref());
 }

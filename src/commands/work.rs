@@ -1,11 +1,11 @@
 use crate::git;
-use crate::util::{Result, emit_cd, path_str, sanitize};
+use crate::util::{Result, emit_cd_unless_still, path_str, sanitize};
 
-pub fn run(name: &str) -> Result<()> {
+pub fn run(name: &str, still: bool) -> Result<()> {
     let (trunk, parent) = git::project_parent()?;
     let dir = parent.join(sanitize(name));
     if dir.exists() {
-        emit_cd(&dir);
+        emit_cd_unless_still(&dir, still);
         return Ok(());
     }
     let branch_ref = format!("refs/heads/{name}");
@@ -21,5 +21,5 @@ pub fn run(name: &str) -> Result<()> {
             Some(&trunk),
         )?;
     }
-    super::finalize_worktree(&dir)
+    super::finalize_worktree(&dir, still)
 }

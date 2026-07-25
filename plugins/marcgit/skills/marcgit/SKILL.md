@@ -66,6 +66,10 @@ Notes:
   not in a marcgit project — use `marcgit new`/`clone` first, or `cd` into one.
 - `work` and `pr` are idempotent: if the folder already exists they just return
   its path.
+- `work` and `pr` accept `--still`, which moves the worktree path to stderr so
+  the user's `mg` wrapper doesn't `cd`. Don't pass it yourself — you need the
+  path on stdout. Mention it when the user wants a worktree set up without
+  leaving their current directory.
 - `prune` blocks on a `y/N` confirmation prompt. When running it
   non-interactively, **always do a `--dry-run` first**, show the user what would
   be pruned, and only then run the real prune (piping `yes` only with explicit
