@@ -9,6 +9,7 @@ pub const DEFAULT_CONTENTS: &str = "\
 
 init-submodules = true
 cache-submodules = true
+# create-hook = \"npm install\"
 ";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -18,6 +19,8 @@ pub struct Config {
     pub init_submodules: bool,
     #[serde(rename = "cache-submodules")]
     pub cache_submodules: bool,
+    #[serde(rename = "create-hook")]
+    pub create_hook: Option<String>,
 }
 
 impl Default for Config {
@@ -25,6 +28,7 @@ impl Default for Config {
         Self {
             init_submodules: true,
             cache_submodules: true,
+            create_hook: None,
         }
     }
 }

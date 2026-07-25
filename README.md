@@ -19,6 +19,7 @@ myproject/
 - [x] Automatic submodules pulling on worktree creation
 - [x] Seamless integration with GitHub PRs
 - [x] Easy worktree pruning
+- [x] Custom hook on worktree creation
 
 ## Install
 
@@ -88,9 +89,15 @@ mg prune 30 -n                                # dry-run: just list what would be
 Optional `marcgit.toml` at the project root (next to `trunk/`). `mg config init` writes the default:
 
 ```toml
-init-submodules = true    # pull submodules on `mg work` (default: true)
-cache-submodules = true   # reuse submodule clones from ~/.mg/cache/submodules (default: true)
+init-submodules = true         # pull submodules on `mg work` (default: true)
+cache-submodules = true        # reuse submodule clones from ~/.mg/cache/submodules (default: true)
+# create-hook = "npm install"  # shell command run inside a newly created worktree
 ```
+
+`create-hook` runs after the worktree (and its submodules) are set up, with the
+new worktree as working directory. Its output goes to stderr so it doesn't
+interfere with the `cd` wiring. A failing hook prints a warning but doesn't
+abort — you still land in the new worktree.
 
 With `cache-submodules` on, each submodule's git directory is cached globally in
 `~/.mg/cache/submodules/<repo>/<commit-sha>/` (up to 5 versions per repo, LRU).

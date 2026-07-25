@@ -64,8 +64,12 @@ pub fn project_parent() -> Result<(PathBuf, PathBuf)> {
     Ok((trunk, parent))
 }
 
+pub fn has_submodules(dir: &Path) -> bool {
+    dir.join(".gitmodules").exists()
+}
+
 pub fn init_submodules(dir: &Path) {
-    if dir.join(".gitmodules").exists() {
+    if has_submodules(dir) {
         let _ = live(&["submodule", "update", "--init", "--recursive"], Some(dir));
     }
 }
