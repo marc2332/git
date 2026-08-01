@@ -32,7 +32,7 @@ enum Cmd {
     Pr {
         number: u32,
         /// Stay where you are: don't print the worktree path, so no `cd` happens
-        #[arg(long)]
+        #[arg(short, long)]
         still: bool,
     },
     /// Create or switch to a named worktree
@@ -40,7 +40,7 @@ enum Cmd {
     Work {
         name: String,
         /// Stay where you are: don't print the worktree path, so no `cd` happens
-        #[arg(long)]
+        #[arg(short, long)]
         still: bool,
     },
     /// List all worktrees for the current project
