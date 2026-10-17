@@ -27,6 +27,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Fetch a branch from origin as a worktree and jump to it
+    Fetch {
+        branch: String,
+        /// Stay where you are without navigating to the worktree
+        #[arg(short, long)]
+        still: bool,
+    },
     /// Fetch a PR as a worktree and jump to it
     #[command(visible_alias = "p")]
     Pr {
@@ -85,6 +92,7 @@ fn main() {
 fn run() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
+        Cmd::Fetch { branch, still } => commands::fetch::run(&branch, still),
         Cmd::Pr { number, still } => commands::pr::run(number, still),
         Cmd::Work { name, still } => commands::work::run(&name, still),
         Cmd::List => commands::list::run(),

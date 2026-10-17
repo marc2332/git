@@ -27,7 +27,7 @@ shell you run Bash commands in. **Always invoke the real binary `marcgit`**, and
 handle the printed path yourself.
 
 How output works:
-- **Navigating** commands (`work`, `pr`, `new`, `clone`, `trunk`) print the
+- **Navigating** commands (`work`, `fetch`, `pr`, `new`, `clone`, `trunk`) print the
   **target directory to stdout** (the `mg` wrapper would `cd` there). Capture
   stdout to learn where the worktree is.
 - Everything else (status/info, `🌱`/`🧹` messages) goes to **stderr**.
@@ -50,6 +50,7 @@ back to raw `git worktree` unless they ask.
 | `marcgit new <project>` | `n` | Create `<project>/trunk` and `git init -b main` it. | trunk path |
 | `marcgit clone <url> <project>` | `c` | Clone `<url>` into `<project>/trunk`. | trunk path |
 | `marcgit work <branch>` | `w` | Create (or jump to) a sibling worktree for `<branch>`; creates the branch off trunk's HEAD if it doesn't exist. Idempotent. | worktree path |
+| `marcgit fetch <branch>` | none | Fetch from `origin` and create a tracking worktree. Reuse an existing local branch without resetting it, or jump to an existing worktree without fetching. | worktree path |
 | `marcgit pr <number>` | `p` | Use `gh` to resolve PR #N's head branch, fetch it (`pull/N/head`), add a worktree named after that branch. Idempotent. Needs `gh`. | worktree path |
 | `marcgit trunk` | `t` | Resolve the project's `trunk` path. | trunk path |
 | `marcgit list` | `l` | `git worktree list` for the current project. | listing |
@@ -66,7 +67,7 @@ Notes:
   not in a marcgit project — use `marcgit new`/`clone` first, or `cd` into one.
 - `work` and `pr` are idempotent: if the folder already exists they just return
   its path.
-- `work` and `pr` accept `-s` / `--still`, which moves the worktree path to stderr so
+- `work`, `fetch`, and `pr` accept `-s` / `--still`, which moves the worktree path to stderr so
   the user's `mg` wrapper doesn't `cd`. Don't pass it yourself — you need the
   path on stdout. Mention it when the user wants a worktree set up without
   leaving their current directory.

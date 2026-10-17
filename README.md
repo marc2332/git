@@ -55,6 +55,7 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 | `mg new <name>` / `mg n`         | Create `./<name>/trunk` and `git init` it. Jump in.                            |
 | `mg clone <url> <name>` / `mg c` | Clone a repo into `./<name>/trunk`. Jump in.                                   |
 | `mg work <branch>` / `mg w`      | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new. `-s` / `--still` to set it up without jumping in. |
+| `mg fetch <branch>`              | Fetch a branch from `origin` and create a tracking worktree. `-s` / `--still` to stay put. |
 | `mg pr <number>` / `mg p`        | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. `-s` / `--still` to set it up without jumping in. |
 | `mg trunk` / `mg t`              | Jump to the project's `trunk` from any sibling worktree.                       |
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
@@ -70,6 +71,7 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 mg new myproject                              # → ./myproject/trunk
 mg clone https://github.com/user/repo.git foo # → ./foo/trunk
 mg work feat/login                            # → ./myproject/feat-login (branch feat/login)
+mg fetch branch-x                             # fetch origin/branch-x into ./myproject/branch-x
 mg pr 42                                      # → ./myproject/fix-typo (PR #42's head branch)
 mg pr 42 --still                              # same, but stay in the current directory
 mg trunk                                      # → ./myproject/trunk
@@ -81,8 +83,9 @@ mg prune 30 -n                                # dry-run: just list what would be
 ### Notes
 
 - Slashes in a branch name become dashes in the folder — `feat/login` → `feat-login`. No nested subfolders.
-- `mg work` and `mg pr` are idempotent: if the worktree already exists, they just jump.
-- `-s` / `--still` on `mg work` / `mg pr` prints the worktree path to stderr instead of stdout, so the shell wrapper has nothing to `cd` into and you stay put.
+- `mg work`, `mg fetch`, and `mg pr` are idempotent: if the worktree already exists, they just jump.
+- `mg fetch` creates a local branch tracking `origin/<branch>`. If the local branch already exists, it reuses it without resetting local commits. Existing worktrees are not fetched or updated.
+- `-s` / `--still` on `mg work` / `mg fetch` / `mg pr` prints the worktree path to stderr instead of stdout, so the shell wrapper has nothing to `cd` into and you stay put.
 - `mg pr` requires `gh` (GitHub CLI) to look up the PR's head branch name.
 - `mg prune` measures age by each worktree's last commit date (`git log -1`). It refuses to remove worktrees with uncommitted changes, untracked files, or stashes recorded against their branch.
 
