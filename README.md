@@ -48,6 +48,14 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 
 **`mg pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
 
+### AI skill
+
+To teach your coding agent (Claude Code, Codex, Cursor, etc.) how to use `mg`, install the skill:
+
+```sh
+npx skills add marc2332/git --skill marcgit
+```
+
 ## Commands
 
 | Command                          | What it does                                                                   |
