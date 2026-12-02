@@ -2,7 +2,7 @@
 
 # 🚧 marcgit
 
-A fancy git worktree manager. You call it as `mg` through a shell wrapper.
+A fancy git worktree manager with a Rust library API. You call the CLI as `mg` through a shell wrapper.
 
 Projects live at `<project>/trunk`, and every other worktree (PRs, feature branches) lives as a sibling folder next to `trunk`:
 
@@ -27,7 +27,7 @@ myproject/
 cargo install --git https://github.com/marc2332/git
 ```
 
-Then wire the `mg` shell function into your rc:
+Then wire the `mg` shell function:
 
 ```sh
 # bash
@@ -44,9 +44,28 @@ marcgit init nushell | save -f ~/.config/nushell/marcgit.nu
 # then: source ~/.config/nushell/marcgit.nu
 ```
 
-The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `direnv` use.
-
 **`mg pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
+
+## Rust library
+
+Use the library without Clap or the CLI target:
+
+```toml
+[dependencies]
+marcgit = { git = "https://github.com/marc2332/git", default-features = false }
+```
+
+```rust,no_run
+use marcgit::{Marcgit, Result};
+
+fn main() -> Result<()> {
+    let client = Marcgit::open("/projects/myproject/trunk")?;
+    let destination = client.work("feature/terminal", true)?;
+    let worktrees = client.list()?;
+    let preview = client.prune(30, true, false, false)?;
+    Ok(())
+}
+```
 
 ## Commands
 
@@ -59,8 +78,8 @@ The binary prints paths; the wrapper `cd`s to them. Same trick `zoxide` and `dir
 | `mg pr <number>` / `mg p`        | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. `-s` / `--still` to set it up without jumping in. |
 | `mg trunk` / `mg t`              | Jump to the project's `trunk` from any sibling worktree.                       |
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
-| `mg remove <branch>` / `mg r`    | Remove the worktree and delete its branch. Jump back to `trunk`.               |
-| `mg prune <days>`                | Remove sibling worktrees whose last commit is older than `<days>` days. Asks for confirmation; skips worktrees with modified or stashed files. `-n` / `--dry-run` to preview. |
+| `mg archive <branch>` / `mg a`   | Remove a worktree, keeping its branch. Jump back to `trunk`. `--force` discards uncommitted changes, including inside submodules. `--remove` also deletes the branch. |
+| `mg prune <days>`                | Remove sibling worktrees whose last commit is older than `<days>` days. Asks for confirmation. Dirty candidates block removal unless `--force` is passed. Locked worktrees and branches with stashes remain protected. Keeps branches unless `--remove` is passed. `-n` / `--dry-run` to preview. |
 | `mg init <shell>`                | Print the shell wrapper for `bash` / `zsh` / `fish` / `nushell`.               |
 | `mg config init`                 | Write a default `marcgit.toml` at the project root. Print its path.            |
 | `mg config path`                 | Print the path of the `marcgit.toml` reachable from the current directory.    |
@@ -75,19 +94,15 @@ mg fetch branch-x                             # fetch origin/branch-x into ./myp
 mg pr 42                                      # → ./myproject/fix-typo (PR #42's head branch)
 mg pr 42 --still                              # same, but stay in the current directory
 mg trunk                                      # → ./myproject/trunk
-mg remove feat/login                          # removes worktree + branch
+mg archive feat/login                         # removes clean worktree, keeps branch
+mg work feat/login                            # recreates the worktree from the kept branch
+mg archive feat/login --remove                # removes worktree and deletes branch
+mg archive feat/login --force                 # discards changes, keeps branch
 mg prune 30                                   # prune worktrees idle ≥ 30 days (asks first)
 mg prune 30 -n                                # dry-run: just list what would be pruned
+mg prune 30 --remove                          # also delete branches of pruned worktrees
+mg prune 30 --force                           # allow discarding uncommitted changes
 ```
-
-### Notes
-
-- Slashes in a branch name become dashes in the folder — `feat/login` → `feat-login`. No nested subfolders.
-- `mg work`, `mg fetch`, and `mg pr` are idempotent: if the worktree already exists, they just jump.
-- `mg fetch` creates a local branch tracking `origin/<branch>`. If the local branch already exists, it reuses it without resetting local commits. Existing worktrees are not fetched or updated.
-- `-s` / `--still` on `mg work` / `mg fetch` / `mg pr` prints the worktree path to stderr instead of stdout, so the shell wrapper has nothing to `cd` into and you stay put.
-- `mg pr` requires `gh` (GitHub CLI) to look up the PR's head branch name.
-- `mg prune` measures age by each worktree's last commit date (`git log -1`). It refuses to remove worktrees with uncommitted changes, untracked files, or stashes recorded against their branch.
 
 ## Config
 
@@ -98,21 +113,6 @@ init-submodules = true         # pull submodules on `mg work` (default: true)
 cache-submodules = true        # reuse submodule clones from ~/.mg/cache/submodules (default: true)
 # create-hook = "npm install"  # shell command run inside a newly created worktree
 ```
-
-`create-hook` runs after the worktree (and its submodules) are set up, with the
-new worktree as working directory. Its output goes to stderr so it doesn't
-interfere with the `cd` wiring. A failing hook prints a warning but doesn't
-abort — you still land in the new worktree.
-
-With `cache-submodules` on, each submodule's git directory is cached globally in
-`~/.mg/cache/submodules/<repo>/<commit-sha>/` (up to 5 versions per repo, LRU).
-When a new worktree initializes submodules, a cached copy is seeded into place
-first so `git submodule update` checks out from local objects instead of
-cloning over the network. The result is still a completely normal submodule.
-
-## How it finds the project
-
-Every command other than `new`, `clone`, and `init` needs to know which project you're in. It runs `git worktree list --porcelain` and picks the worktree whose folder is literally named `trunk`. That's the anchor — so don't rename it.
 
 ## License
 

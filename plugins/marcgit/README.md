@@ -28,9 +28,9 @@ cargo install --git https://github.com/marc2332/git
 
 ## What it knows
 
-`new`, `clone`, `work`, `pr`, `trunk`, `list`, `remove`, `prune`, `init`,
-`config init`, `config path` — including the project layout
+`new`, `clone`, `work`, `pr`, `trunk`, `list`, `archive`, `prune`, `init`,
+`config init`, `config path`, including the project layout
 (`<project>/trunk` + siblings), the stdout-path convention, and safe handling of
-the destructive `remove`/`prune` commands.
+`archive`/`prune` with explicit branch deletion via `--remove`.
 
 See [`skills/marcgit/SKILL.md`](skills/marcgit/SKILL.md) for the full skill.

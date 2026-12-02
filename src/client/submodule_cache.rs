@@ -1,7 +1,8 @@
 //! Global cache of submodule git dirs, shared across worktrees.
 
-use crate::git;
-use crate::util::{Result, info, path_str};
+use crate::Marcgit;
+use crate::client::git;
+use crate::client::util::{Result, path_str};
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -12,24 +13,24 @@ const MAX_VERSIONS: usize = 5;
 
 /// Initialize submodules in `dir`, seeding their git dirs from the cache when
 /// possible. Cache failures fall back to a plain clone.
-pub fn init_submodules(dir: &Path) {
+pub fn init_submodules(client: &Marcgit, dir: &Path) {
     if !git::has_submodules(dir) {
         return;
     }
     let Some((cache, modules)) = Cache::open().zip(modules_root(dir)) else {
-        git::init_submodules(dir);
+        git::init_submodules(client, dir);
         return;
     };
     let subs = Submodule::discover(dir);
     for sub in &subs {
-        if let Err(e) = sub.restore_from(&cache, &modules) {
-            info(format!("mg: cache restore failed for {}: {e}", sub.name));
+        if let Err(e) = sub.restore_from(client, &cache, &modules) {
+            client.info(format!("mg: cache restore failed for {}: {e}", sub.name));
         }
     }
-    git::init_submodules(dir);
+    git::init_submodules(client, dir);
     for sub in &subs {
         if let Err(e) = sub.store_into(&cache, &modules) {
-            info(format!("mg: cache store failed for {}: {e}", sub.name));
+            client.info(format!("mg: cache store failed for {}: {e}", sub.name));
         }
     }
 }
@@ -49,7 +50,13 @@ struct Submodule {
 impl Submodule {
     fn discover(dir: &Path) -> Vec<Self> {
         let Ok(out) = git::capture(
-            &["config", "-f", ".gitmodules", "--get-regexp", r"^submodule\."],
+            &[
+                "config",
+                "-f",
+                ".gitmodules",
+                "--get-regexp",
+                r"^submodule\.",
+            ],
             Some(dir),
         ) else {
             return Vec::new();
@@ -107,7 +114,7 @@ impl Submodule {
 
     /// Restore this submodule's git dir from the cache, if a matching
     /// version exists.
-    fn restore_from(&self, cache: &Cache, modules: &Path) -> Result<()> {
+    fn restore_from(&self, client: &Marcgit, cache: &Cache, modules: &Path) -> Result<()> {
         let Some(sha) = &self.sha else {
             return Ok(());
         };
@@ -124,7 +131,7 @@ impl Submodule {
         }
         copy_git_dir(&entry, &dest)?;
         Cache::touch(&entry);
-        info(format!("📦 {} {} from cache", self.name, &sha[..8]));
+        client.info(format!("📦 {} {} from cache", self.name, &sha[..8]));
         Ok(())
     }
 
@@ -169,7 +176,13 @@ impl Cache {
         let start = trimmed.char_indices().rev().nth(39).map_or(0, |(i, _)| i);
         let slug: String = trimmed[start..]
             .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '-' })
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                    c
+                } else {
+                    '-'
+                }
+            })
             .collect();
         let mut hasher = DefaultHasher::new();
         url.hash(&mut hasher);
@@ -232,21 +245,23 @@ impl Cache {
 /// Remove a git dir's stale `core.worktree` pointer.
 fn detach_worktree(git_dir: &Path) {
     let config = path_str(&git_dir.join("config"));
-    git::ok(&["config", "--file", &config, "--unset", "core.worktree"], None);
+    git::ok(
+        &["config", "--file", &config, "--unset", "core.worktree"],
+        None,
+    );
 }
 
-/// Copy a git dir; files under `objects/` are immutable, so hard-link them
-/// when possible.
-fn copy_git_dir(src: &Path, dst: &Path) -> Result<()> {
-    copy_tree(src, dst, false)
+/// Copy a git directory, hard-linking immutable objects when possible.
+fn copy_git_dir(source: &Path, destination: &Path) -> Result<()> {
+    copy_tree(source, destination, false)
 }
 
-fn copy_tree(src: &Path, dst: &Path, link: bool) -> Result<()> {
-    std::fs::create_dir_all(dst)?;
-    for entry in std::fs::read_dir(src)? {
+fn copy_tree(source: &Path, destination: &Path, link: bool) -> Result<()> {
+    std::fs::create_dir_all(destination)?;
+    for entry in std::fs::read_dir(source)? {
         let entry = entry?;
         let from = entry.path();
-        let to = dst.join(entry.file_name());
+        let to = destination.join(entry.file_name());
         let ty = entry.file_type()?;
         if ty.is_dir() {
             copy_tree(&from, &to, link || entry.file_name() == "objects")?;

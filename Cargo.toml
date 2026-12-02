@@ -1,10 +1,25 @@
 [package]
 name = "marcgit"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
+description = "A Git worktree manager with a CLI and Rust library API"
+repository = "https://github.com/marc2332/git"
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+
+[[bin]]
+name = "marcgit"
+path = "src/main.rs"
+required-features = ["cli"]
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive"], optional = true }
+gix = { version = "0.90", default-features = false, features = ["sha1", "sha256"] }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"

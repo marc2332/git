@@ -1,5 +1,7 @@
-use crate::util::Result;
+use crate::client::git;
+use crate::{Marcgit, Result};
 use serde::{Deserialize, Serialize};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub const FILE_NAME: &str = "marcgit.toml";
@@ -33,6 +35,31 @@ impl Default for Config {
     }
 }
 
+impl Marcgit {
+    /// Write a default project config, failing if the file already exists.
+    pub fn config_init(&self) -> Result<PathBuf> {
+        let (_trunk, parent) = git::project_parent(self.directory())?;
+        let target = parent.join(FILE_NAME);
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&target)?;
+        file.write_all(DEFAULT_CONTENTS.as_bytes())?;
+        Ok(target)
+    }
+
+    /// Find the nearest config above this client's directory, failing if absent.
+    pub fn config_path(&self) -> Result<PathBuf> {
+        find(self.directory())
+            .ok_or_else(|| format!("no {FILE_NAME} found in this or any parent directory").into())
+    }
+
+    /// Read the nearest config, returning defaults if absent.
+    pub fn config(&self) -> Result<Config> {
+        load(self.directory())
+    }
+}
+
 /// Walk up from `start` looking for `marcgit.toml`, return its path.
 pub fn find(start: &Path) -> Option<PathBuf> {
     let mut current = start;
@@ -45,15 +72,9 @@ pub fn find(start: &Path) -> Option<PathBuf> {
     }
 }
 
-pub fn find_from_cwd() -> Result<PathBuf> {
-    let cwd = std::env::current_dir()?;
-    find(&cwd).ok_or_else(|| format!("no {FILE_NAME} found in this or any parent directory").into())
-}
-
-/// Load the config by walking up from cwd; returns default if none exists.
-pub fn load() -> Result<Config> {
-    let cwd = std::env::current_dir()?;
-    let Some(path) = find(&cwd) else {
+/// Load the nearest config above `directory`, or return the defaults.
+pub fn load(directory: &Path) -> Result<Config> {
+    let Some(path) = find(directory) else {
         return Ok(Config::default());
     };
     let raw = std::fs::read_to_string(&path)?;

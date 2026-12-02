@@ -54,8 +54,8 @@ back to raw `git worktree` unless they ask.
 | `marcgit pr <number>` | `p` | Use `gh` to resolve PR #N's head branch, fetch it (`pull/N/head`), add a worktree named after that branch. Idempotent. Needs `gh`. | worktree path |
 | `marcgit trunk` | `t` | Resolve the project's `trunk` path. | trunk path |
 | `marcgit list` | `l` | `git worktree list` for the current project. | listing |
-| `marcgit remove <branch>` | `r` | Force-remove the worktree and delete its branch, then point back at trunk. | trunk path |
-| `marcgit prune <days> [-n\|--dry-run]` | — | Remove sibling worktrees whose last commit is older than `<days>` days. **Prompts `[y/N]` on stdin** and skips dirty/stashed worktrees. `-n` previews only. | — |
+| `marcgit archive <branch> [--force] [--remove]` | `a` | Remove a worktree and point back at trunk. `--force` discards uncommitted changes, including inside submodules. Keep its branch unless `--remove` is passed. | trunk path |
+| `marcgit prune <days> [-n\|--dry-run] [--remove] [--force]` | none | Remove sibling worktrees whose last commit is older than `<days>` days. **Prompts `[y/N]` on stdin**. Dirty candidates block removal unless `--force` is passed. Locked worktrees and branches with stashes remain protected. Keep branches unless `--remove` is passed. `-n` previews only. | none |
 | `marcgit init <bash\|zsh\|fish\|nushell>` | — | Print the shell wrapper code. | wrapper |
 | `marcgit config init` | — | Write a default `marcgit.toml` at the project root. | config path |
 | `marcgit config path` | — | Print the `marcgit.toml` reachable from cwd. | config path |
@@ -138,8 +138,10 @@ there fresh.
   Requires `gh` authenticated for the repo.
 - **"go back to trunk"** → `marcgit trunk` (path on stdout).
 - **"what worktrees exist"** → `marcgit list`.
-- **"delete the login worktree"** → `marcgit remove feat/login` (force-removes
-  worktree + branch; confirm with the user since it deletes the branch).
+- **"archive the login worktree"** or **"delete the login worktree"** →
+  `marcgit archive feat/login` (removes only a clean worktree and keeps its branch).
+  Pass `--remove` only if the user explicitly wants to delete the branch too.
+  Pass `--force` only with approval to discard uncommitted changes and untracked files, including inside submodules.
 - **"clean up stale worktrees older than 30 days"** → `marcgit prune 30 -n`
   first, show the list, then `marcgit prune 30` with user sign-off.
 - **"start a new project"** → `marcgit new <name>` or
@@ -147,11 +149,19 @@ there fresh.
 
 ## Gotchas
 
+- `archive` replaces `remove` and immediately deletes the worktree folder.
+  `archive` and `prune` refuse uncommitted changes, including inside submodules.
+  `archive --force` and `prune --force` discard those changes and untracked files, independently of
+  branch deletion. Both keep branches by default. `--remove` only controls
+  branch deletion, including unmerged commits, so require explicit user approval.
+- There is no separate archived-state tracking. Recreate an archived worktree with
+  `marcgit work <branch>` while its branch still exists.
+
 - The shell wrapper only `cd`s when stdout is a single existing directory;
   multi-line output (like `list`) is printed, not `cd`'d. You read stdout
   directly anyway, so this only matters when you advise the user.
 - Folder names are sanitized (`/` → `-`); when you need the folder for a branch,
   derive it the same way, or just trust the path marcgit prints.
-- `prune` measures age by each worktree's last commit (`git log -1`) and refuses
-  worktrees with uncommitted changes, untracked files, or stashes on their
-  branch — so "nothing to prune" can mean "all candidates were dirty."
+- `prune` measures age by each worktree's last commit and protects locked worktrees
+  and branches with stashes even with `--force`. Dirty candidates require approval
+  to discard uncommitted changes, including inside submodules, before using `--force`.
