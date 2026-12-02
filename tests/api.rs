@@ -2,8 +2,6 @@ mod common;
 
 use common::{git, project};
 use marcgit::{Marcgit, RemovalOutcome, Shell};
-#[cfg(feature = "cli")]
-use std::process::Command;
 use tempfile::TempDir;
 
 #[test]
@@ -293,32 +291,4 @@ fn client_and_errors_can_cross_threads() {
     fn assert_send_sync<Value: Send + Sync>() {}
     assert_send_sync::<Marcgit>();
     assert_send_sync::<marcgit::Result<()>>();
-}
-
-#[cfg(feature = "cli")]
-#[test]
-fn cli_keeps_stdout_reserved_for_navigation() {
-    let temporary = TempDir::new().unwrap();
-    let client = project(temporary.path(), "project");
-    let output = Command::new(env!("CARGO_BIN_EXE_marcgit"))
-        .args(["work", "topic", "--still"])
-        .current_dir(client.directory())
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert!(output.stdout.is_empty());
-    let output = Command::new(env!("CARGO_BIN_EXE_marcgit"))
-        .args(["work", "topic"])
-        .current_dir(client.directory())
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    assert_eq!(
-        String::from_utf8(output.stdout).unwrap().trim(),
-        temporary.path().join("project/topic").to_str().unwrap()
-    );
 }

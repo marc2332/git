@@ -44,7 +44,7 @@ marcgit init nushell | save -f ~/.config/nushell/marcgit.nu
 # then: source ~/.config/nushell/marcgit.nu
 ```
 
-**`mg pr` requires `gh`** (GitHub CLI) to look up the PR's branch name.
+**`mg pr` requires `gh`** (GitHub CLI) to look up the PR's source repository and branch. It reuses a matching remote or adds one for the source repository, including forks. With Git's default push settings and permission to write to the source branch, `git push` updates the PR. Running `mg pr` again refreshes the remote-tracking ref without resetting local commits.
 
 ## Rust library
 
@@ -75,7 +75,7 @@ fn main() -> Result<()> {
 | `mg clone <url> <name>` / `mg c` | Clone a repo into `./<name>/trunk`. Jump in.                                   |
 | `mg work <branch>` / `mg w`      | Create (or jump to) a sibling worktree for `<branch>`. Creates branch if new. `-s` / `--still` to set it up without jumping in. |
 | `mg fetch <branch>`              | Fetch a branch from `origin` and create a tracking worktree. `-s` / `--still` to stay put. |
-| `mg pr <number>` / `mg p`        | Fetch the PR via `gh`, create a worktree named after its head branch, jump in. `-s` / `--still` to set it up without jumping in. |
+| `mg pr <number>` / `mg p`        | Fetch and track the PR's source branch in a worktree. `-s` / `--still` to set it up without jumping in. |
 | `mg trunk` / `mg t`              | Jump to the project's `trunk` from any sibling worktree.                       |
 | `mg list` / `mg l`               | Print `git worktree list` for the current project.                             |
 | `mg archive <branch>` / `mg a`   | Remove a worktree, keeping its branch. Jump back to `trunk`. `--force` discards uncommitted changes, including inside submodules. `--remove` also deletes the branch. |

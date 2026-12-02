@@ -51,7 +51,7 @@ back to raw `git worktree` unless they ask.
 | `marcgit clone <url> <project>` | `c` | Clone `<url>` into `<project>/trunk`. | trunk path |
 | `marcgit work <branch>` | `w` | Create (or jump to) a sibling worktree for `<branch>`; creates the branch off trunk's HEAD if it doesn't exist. Idempotent. | worktree path |
 | `marcgit fetch <branch>` | none | Fetch from `origin` and create a tracking worktree. Reuse an existing local branch without resetting it, or jump to an existing worktree without fetching. | worktree path |
-| `marcgit pr <number>` | `p` | Use `gh` to resolve PR #N's head branch, fetch it (`pull/N/head`), add a worktree named after that branch. Idempotent. Needs `gh`. | worktree path |
+| `marcgit pr <number>` | `p` | Use `gh` to resolve the PR's source repository and branch, then fetch and track that branch in a worktree. Needs `gh`. | worktree path |
 | `marcgit trunk` | `t` | Resolve the project's `trunk` path. | trunk path |
 | `marcgit list` | `l` | `git worktree list` for the current project. | listing |
 | `marcgit archive <branch> [--force] [--remove]` | `a` | Remove a worktree and point back at trunk. `--force` discards uncommitted changes, including inside submodules. Keep its branch unless `--remove` is passed. | trunk path |
@@ -65,8 +65,7 @@ Notes:
   (any worktree of it). marcgit finds the project by locating the worktree
   literally named `trunk`. If it errors with "no `trunk` worktree found", you're
   not in a marcgit project — use `marcgit new`/`clone` first, or `cd` into one.
-- `work` and `pr` are idempotent: if the folder already exists they just return
-  its path.
+- `work` returns an existing worktree's path unchanged. `pr` fetches the source branch and sets its upstream without resetting local commits. It adds a remote when needed, including for forks, so plain `git push` works with default Git settings and push permission.
 - `work`, `fetch`, and `pr` accept `-s` / `--still`, which moves the worktree path to stderr so
   the user's `mg` wrapper doesn't `cd`. Don't pass it yourself — you need the
   path on stdout. Mention it when the user wants a worktree set up without
