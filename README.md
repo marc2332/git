@@ -44,7 +44,7 @@ marcgit init nushell | save -f ~/.config/nushell/marcgit.nu
 # then: source ~/.config/nushell/marcgit.nu
 ```
 
-**`mg pr` requires `gh`** (GitHub CLI) to look up the PR's source repository and branch. It reuses a matching remote or adds one for the source repository, including forks. With Git's default push settings and permission to write to the source branch, `git push` updates the PR. Running `mg pr` again refreshes the remote-tracking ref without resetting local commits.
+**`mg pr` requires `gh`** (GitHub CLI).
 
 ## Rust library
 
